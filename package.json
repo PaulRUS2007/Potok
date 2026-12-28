@@ -1,0 +1,29 @@
+{
+  "name": "potok-tds",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Potok — лёгкая self-hosted система управления трафиком: кампании, правила гео/устройств и статистика переходов.",
+  "type": "module",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server/index.js",
+    "dev": "node --disable-warning=ExperimentalWarning --watch server/index.js",
+    "set-password": "node --disable-warning=ExperimentalWarning server/set-password.js",
+    "test": "node --disable-warning=ExperimentalWarning --test"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "keywords": [
+    "tds",
+    "traffic",
+    "redirect",
+    "geoip",
+    "campaigns",
+    "self-hosted"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@roniemartinez/iptocc": "^1.3.210"
+  }
+}

@@ -1,0 +1,33 @@
+services:
+  potok:
+    build: .
+    image: potok-tds:1.0.0
+    container_name: potok
+    restart: unless-stopped
+    init: true
+    ports:
+      # Слева — порт на хосте, справа — фиксированный порт внутри контейнера.
+      - "${POTOK_PORT:-3000}:3000"
+    environment:
+      PORT: 3000
+      HOST: 0.0.0.0
+      DB_PATH: /app/data/potok.db
+      # Значения ниже берутся из файла .env рядом с docker-compose.yml (если он есть)
+      # или из тех же переменных окружения. Пустые значения — поведение по умолчанию.
+      TIMEZONE: ${TIMEZONE:-}
+      BASE_PATH: ${BASE_PATH:-}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      SESSION_TTL_HOURS: ${SESSION_TTL_HOURS:-168}
+      COOKIE_SECURE: ${COOKIE_SECURE:-}
+      TRUST_PROXY: ${TRUST_PROXY:-false}
+    volumes:
+      # База данных SQLite хранится в именованном томе.
+      - potok-data:/app/data
+    # Если удобнее хранить базу в папке проекта, замените строку выше на bind mount:
+    #   - ./data:/app/data
+    # В Linux папку ./data нужно заранее создать и отдать пользователю контейнера (uid 1000):
+    #   mkdir -p data && sudo chown 1000:1000 data
+
+volumes:
+  potok-data:
