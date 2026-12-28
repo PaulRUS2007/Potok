@@ -2,6 +2,9 @@ FROM node:24-alpine
 
 WORKDIR /app
 
+# Значения по умолчанию для запуска без compose (`docker run`). В docker-compose.yml
+# те же PORT/HOST/DB_PATH передаются через environment — PORT можно поменять, остальные
+# фиксированы инфраструктурой контейнера.
 ENV NODE_ENV=production \
     PORT=3000 \
     HOST=0.0.0.0 \

@@ -46,6 +46,46 @@ npm run set-password -- новый-пароль-от-8-символов
 > сохранённый в базе пароль при каждом запуске. Для постоянной работы выберите один способ:
 > либо `ADMIN_PASSWORD`, либо пароль в базе (`set-password` / автогенерация).
 
+## Запуск в Docker
+
+В проекте есть `Dockerfile` (образ на `node:24-alpine`, запуск от пользователя `node`),
+`.dockerignore` и `docker-compose.yml`.
+
+```powershell
+# Сборка и запуск в фоне
+docker compose up -d --build
+
+# Логи (там же при первом запуске печатается сгенерированный пароль)
+docker compose logs -f potok
+
+# Статус и healthcheck
+docker compose ps
+```
+
+- Порт задаётся одной переменной `PORT` (по умолчанию `3000`): она же пробрасывается наружу
+  и передаётся приложению внутри контейнера. Чтобы открыть панель на другом порту:
+  `PORT=8080 docker compose up -d` (или `PORT=8080` в `.env`).
+- База SQLite хранится в именованном томе `potok-data` (`/app/data/potok.db`) и переживает
+  пересоздание контейнера. Если нужна папка рядом с проектом, замените в `docker-compose.yml`
+  строку `potok-data:/app/data` на `./data:/app/data` (в Linux папку нужно создать заранее и
+  отдать uid 1000: `mkdir -p data && sudo chown 1000:1000 data`).
+- Все настройки (`BASE_PATH`, `PUBLIC_BASE_URL`, `ADMIN_PASSWORD`, `TRUST_PROXY`, `TIMEZONE`,
+  `COOKIE_SECURE` и т.д.) передаются через `.env` рядом с `docker-compose.yml` или переменные
+  окружения — compose подставляет их в контейнер. При `BASE_PATH=/tds` панель будет доступна
+  по `http://localhost:3000/tds/`, а healthcheck учитывает префикс.
+- Для HTTPS ставьте контейнер за reverse proxy на хосте (nginx/Caddy), публикуя порт только на
+  `127.0.0.1` (`"127.0.0.1:${PORT:-3000}:${PORT:-3000}"`) и включив `TRUST_PROXY=true`.
+- Остановка: `docker compose down` (том с базой сохраняется) или `docker compose down -v`
+  (удаляет и базу).
+
+Пароль в контейнере тоже можно сменить:
+
+```powershell
+docker compose exec potok npm run set-password -- новый-пароль-от-8-символов
+```
+
+Если при этом задан `ADMIN_PASSWORD`, он по-прежнему имеет приоритет при следующем запуске.
+
 ## Переменные окружения
 
 Файл `.env` в корне проекта читается автоматически (см. `.env.example`).
